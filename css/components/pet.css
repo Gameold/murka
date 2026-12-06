@@ -1,0 +1,217 @@
+/* ============================================
+   css/components/pet.css
+   СТИЛИ ПИТОМЦА
+   ============================================ */
+
+.pet-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.pet-section {
+    position: relative;
+    text-align: center;
+    background: linear-gradient(145deg, #fff0f5, #ffe8f0);
+    border-radius: var(--radius-lg);
+    padding: 35px 20px 20px;
+    min-height: 350px;
+}
+
+.pet-avatar-container {
+    position: relative;
+    display: inline-block;
+}
+
+.pet-avatar {
+    font-size: 100px;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.pet-avatar:active {
+    transform: scale(0.95);
+}
+
+.pet-avatar-img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.accessory-on-pet {
+    position: absolute;
+    bottom: 70px;
+    right: 25px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.accessory-on-pet-img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.around-item {
+    position: absolute;
+    font-size: 48px;
+    pointer-events: none;
+}
+
+.around-item.top {
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.around-item.left {
+    left: 20px;
+    top: 15%;
+}
+
+.around-item.right {
+    right: 20px;
+    top: 15%;
+}
+
+.around-item img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.stat-bar {
+    margin: var(--spacing-md) 0;
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-xs);
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-primary-dark);
+}
+
+.bar-bg {
+    background: #f0e4e8;
+    border-radius: var(--radius-full);
+    height: 8px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width var(--transition-slow);
+}
+
+.bar-fill.hunger { background: var(--color-warning); }
+.bar-fill.happiness { background: var(--color-primary); }
+.bar-fill.energy { background: var(--color-secondary); }
+.bar-fill.clean { background: #4fc3f7; }
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-xs);
+    margin: var(--spacing-md) 0;
+}
+
+.action-btn {
+    background: white;
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-xs);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    box-shadow: var(--shadow-sm);
+}
+
+.action-btn:active {
+    transform: scale(0.96);
+}
+
+.action-btn.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.action-emoji {
+    font-size: 22px;
+}
+
+.action-name {
+    font-size: var(--font-size-xs);
+}
+
+.action-price {
+    font-size: var(--font-size-xs);
+    color: var(--color-primary);
+}
+
+.action-limit {
+    font-size: var(--font-size-xs);
+    color: var(--color-primary-dark);
+}
+
+.room-btn {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+}
+
+.pet-emotion {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    pointer-events: none;
+    animation: floatUp 1.8s ease-out forwards;
+    z-index: 10;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.stat-card {
+    background: rgba(255,255,255,0.7);
+    border-radius: 20px;
+    padding: 8px 4px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.stat-card-icon {
+    font-size: 24px;
+}
+
+.stat-card-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #e890b0;
+}
+
+.stat-card-label {
+    font-size: 10px;
+    color: #b87492;
+}

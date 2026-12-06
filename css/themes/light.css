@@ -1,0 +1,13 @@
+/* ============================================
+   css/themes/light.css
+   СВЕТЛАЯ ТЕМА (по умолчанию)
+   ============================================ */
+
+.theme-light {
+    --bg-primary: #fff5e8;
+    --bg-secondary: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --text-primary: #4a2a3b;
+    --text-secondary: #b87492;
+    --border-color: #f0d8e4;
+}

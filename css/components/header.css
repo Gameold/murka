@@ -1,0 +1,157 @@
+/* ============================================
+   css/components/header.css
+   СТИЛИ ШАПКИ
+   ============================================ */
+
+.header-stats {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+}
+
+.stats-item {
+    text-align: center;
+    flex: 1;
+    min-width: 60px;
+}
+
+.stats-value {
+    font-size: var(--font-size-lg);
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.stats-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-primary-dark);
+}
+
+.level-in-header {
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+    flex: 1.5;
+    background: linear-gradient(135deg, rgba(255, 240, 200, 0.95), rgba(255, 230, 180, 0.95));
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-xs) var(--spacing-md);
+    text-align: center;
+    min-width: 130px;
+}
+
+.level-in-header:active {
+    transform: scale(0.98);
+}
+
+.level-progress-header {
+    width: 100%;
+    height: 4px;
+    background: rgba(0,0,0,0.1);
+    border-radius: var(--radius-full);
+    margin: var(--spacing-xs) 0;
+    overflow: hidden;
+}
+
+.level-progress-header-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff8c00);
+    border-radius: var(--radius-full);
+    transition: width var(--transition-slow);
+}
+
+.date-progress-bar {
+    background: linear-gradient(135deg, #fff0f5, #ffe0ec);
+    border-radius: var(--radius-2xl);
+    padding: var(--spacing-md) var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.profile-block {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    background: rgba(232,144,176,0.15);
+    border-radius: var(--radius-full);
+    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) var(--spacing-sm);
+    cursor: pointer;
+}
+
+.profile-avatar {
+    font-size: 24px;
+}
+
+.profile-name {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-primary);
+    max-width: 100px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-status {
+    font-size: var(--font-size-xs);
+    color: var(--color-primary-dark);
+}
+
+.profile-logout {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: var(--radius-full);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    cursor: pointer;
+    font-size: var(--font-size-xs);
+    color: var(--color-danger);
+}
+
+@media (max-width: 650px) {
+    .date-progress-bar {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+.date-progress-bar {
+    background: linear-gradient(135deg, #fff0f5, #ffe0ec);
+    border-radius: var(--radius-2xl);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.date-info {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 30px;
+    padding: 4px 14px;
+}
+
+.date-weekday {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-primary-dark);
+}
+
+.date-day {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-primary);
+}

@@ -1,0 +1,91 @@
+/* ============================================
+   css/components/shop.css
+   СТИЛИ МАГАЗИНА
+   ============================================ */
+
+.shop-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px !important;
+}
+
+.shop-category-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+}
+
+.shop-category-icon {
+    font-size: 24px;
+}
+
+.shop-category-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #e890b0;
+}
+
+.shop-item {
+    padding: 12px 8px !important;
+}
+
+.shop-item:active {
+    transform: scale(0.98);
+}
+
+.shop-icon {
+    font-size: 32px;
+}
+
+.shop-info {
+    flex: 1;
+}
+
+.shop-name {
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.shop-price {
+    font-size: 12px;
+    color: #e890b0;
+    font-weight: 700;
+}
+
+.shop-stat {
+    font-size: 11px;
+    color: #8bc34a;
+}
+
+.owned-badge {
+    font-size: 20px;
+}
+
+/* Адаптация для телефонов */
+@media (max-width: 480px) {
+    .shop-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+    }
+    
+    .shop-item {
+        padding: 8px !important;
+    }
+    
+    .shop-icon {
+        font-size: 24px !important;
+    }
+    
+    .shop-name {
+        font-size: 11px !important;
+    }
+}
+
+/* Для планшетов */
+@media (min-width: 481px) and (max-width: 768px) {
+    .shop-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+}

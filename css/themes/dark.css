@@ -1,0 +1,18 @@
+/* ============================================
+   css/themes/dark.css
+   ТЁМНАЯ ТЕМА
+   ============================================ */
+
+.theme-dark {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: rgba(30, 30, 50, 0.9);
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --border-color: #2a2a4a;
+}
+
+.theme-dark body {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    color: #e0e0e0;
+}

@@ -1,0 +1,797 @@
+// ============================================
+// js/02-core/Storage.js
+// ИСПРАВЛЕННАЯ ВЕРСИЯ 3.1
+// + retry механизм
+// + offline очередь
+// + интеграция с NetworkService
+// + защита от дублирования
+// + АВТООЧИСТКА СТАРЫХ ДАННЫХ
+// ============================================
+
+import { eventBus } from './EventBus.js';
+import { DEFAULT_GAME_DATA, MIGRATIONS, needsMigration, createInitialState, getWeekNumber, getCurrentMonthKey } from './State.js';
+
+class Storage {
+    constructor(store) {
+        this.store = store;
+        this._saveTimeout = null;
+        this._isCloudLoading = false;
+        this._isCloudLoaded = false;
+        this._pendingCloudSave = null;
+        this._lastCloudSaveTime = 0;
+        this._isSaving = false;
+        this._cloudQueue = [];
+        this._networkService = null;
+        
+        // Загружаем отложенные сохранения
+        this._loadCloudQueue();
+        
+        // Подписываемся на изменения
+        store.subscribeAll(() => this._scheduleAutoSave());
+        
+        // Подписываемся на появление интернета
+        window.addEventListener('online', () => this._flushCloudQueue());
+        
+        // Пытаемся получить NetworkService (если уже инициализирован)
+        setTimeout(() => {
+            if (window.networkService) {
+                this._networkService = window.networkService;
+            }
+        }, 500);
+        
+        // Загружаем локальные данные
+        this._loadLocal();
+        
+        // ✅ ОЧИСТКА СТАРЫХ ДАННЫХ ПРИ ЗАГРУЗКЕ
+        this._cleanupOldData();
+    }
+
+    // ========== ЛОКАЛЬНОЕ СОХРАНЕНИЕ ==========
+    
+    _loadLocal() {
+        const saved = localStorage.getItem('murka_game');
+        
+        if (saved) {
+            try {
+                let data = JSON.parse(saved);
+                if (needsMigration(data)) data = this._migrate(data);
+                data = this._ensureDefaultFields(data);
+                this.store.batch(data);
+                console.log('💾 Локальные данные загружены');
+            } catch (e) {
+                console.error('Ошибка загрузки:', e);
+                this._resetToDefault();
+            }
+        } else {
+            this._resetToDefault();
+        }
+    }
+
+    _resetToDefault() {
+        const initialState = createInitialState();
+        this.store.setState(initialState);
+        this._saveLocal();
+    }
+
+    _ensureDefaultFields(data) {
+        const defaults = JSON.parse(JSON.stringify(DEFAULT_GAME_DATA));
+        
+        const merge = (target, source) => {
+            for (const key in source) {
+                if (target[key] === undefined) {
+                    target[key] = source[key];
+                } else if (typeof source[key] === 'object' && source[key] !== null && !Array.isArray(source[key])) {
+                    if (typeof target[key] !== 'object') target[key] = {};
+                    merge(target[key], source[key]);
+                }
+            }
+        };
+        
+        merge(data, defaults);
+        return data;
+    }
+
+    _migrate(data) {
+        let currentData = { ...data };
+        for (const migration of MIGRATIONS) {
+            try {
+                currentData = migration.migrate(currentData);
+            } catch (e) {
+                console.error(`Migration ${migration.version} failed:`, e);
+            }
+        }
+        return currentData;
+    }
+
+    _saveLocal() {
+        if (this._isSaving) return;
+        
+        try {
+            this._isSaving = true;
+            const state = this.store.getState();
+            localStorage.setItem('murka_game', JSON.stringify(state));
+            console.log('💾 Локальное сохранение');
+        } catch (e) {
+            console.error('Ошибка сохранения:', e);
+            eventBus.emit('notification:show', '❌ Ошибка сохранения игры');
+        } finally {
+            this._isSaving = false;
+        }
+    }
+
+    _scheduleAutoSave() {
+        if (this._saveTimeout) clearTimeout(this._saveTimeout);
+        this._saveTimeout = setTimeout(() => {
+            this._saveLocal();
+            this._saveToCloud();
+            this._saveBackup();
+            this._saveTimeout = null;
+        }, 5000);
+        
+        // ✅ РАЗ В СУТКИ ЗАПУСКАЕМ ОЧИСТКУ
+        const now = Date.now();
+        const lastCleanup = localStorage.getItem('murka_last_cleanup');
+        if (!lastCleanup || now - parseInt(lastCleanup) > 24 * 60 * 60 * 1000) {
+            this._cleanupOldData();
+            localStorage.setItem('murka_last_cleanup', now.toString());
+        }
+    }
+
+    // ========== ОБЛАЧНОЕ СОХРАНЕНИЕ С RETRY ==========
+    
+    async _saveToCloud(retryCount = 0) {
+        const MAX_RETRIES = 3;
+        const RETRY_DELAY = 2000;
+        
+        // Проверка сети через NetworkService (если доступен)
+        if (this._networkService && !this._networkService.isConnected()) {
+            console.log('☁️ Нет интернета, сохранение в очередь');
+            this._queueCloudSave();
+            return;
+        }
+        
+        if (!this._isCloudLoaded) {
+            this._pendingCloudSave = true;
+            return;
+        }
+        
+        const userId = this._getUserId();
+        if (!userId) {
+            console.log('☁️ Пользователь не авторизован');
+            return;
+        }
+        
+        // Throttling: не чаще раза в минуту
+        const now = Date.now();
+        if (now - this._lastCloudSaveTime < 60000 && retryCount === 0) {
+            return;
+        }
+        
+        const db = window.firebase?.database?.();
+        if (!db) {
+            console.log('☁️ Firebase не доступен');
+            this._queueCloudSave();
+            return;
+        }
+        
+        const state = this.store.getState();
+        const today = new Date().toISOString().split('T')[0];
+        
+        const auth = window.firebase?.auth?.();
+        const user = auth?.currentUser;
+        const userEmail = user?.email || '';
+        const userName = user?.displayName || userEmail.split('@')[0] || 'Пользователь';
+        
+        const cloudData = {
+            "информация": {
+                "email": userEmail,
+                "имя": userName,
+                "последний_вход": today
+            },
+            "игра": {
+                "алмазы": state.gems,
+                "серия_дней": state.streak,
+                "текущий_уровень": state.currentLevel,
+                "имя_питомца": state.petName,
+                "пропущено_дней": state.consecutiveMissedDays || 0,
+                "мертва": state.catIsDead || false
+            },
+            "статы": {
+                "стиль": state.style,
+                "ум": state.smart,
+                "уют": state.cozy,
+                "красота": state.beauty
+            },
+            "питомец": this._preparePetData(state),
+            "задания": this._getTasksByType(state.taskStatuses, 'daily'),
+            "еженедельные_задания": this._getTasksByType(state.taskStatuses, 'weekly'),
+            "ежемесячные_задания": this._getTasksByType(state.taskStatuses, 'monthly'),
+            "настройки": {
+                "уведомления": state.notificationsEnabled ?? false,
+                "код_родителя": state.parentCode ?? "1234",
+                "режим_родителя": state.parentModeActive ?? false
+            },
+            "покупки": {
+                "аксессуары": state.purchasedAccessories ?? [],
+                "мебель": state.purchasedFurniture ?? [],
+                "декор": state.purchasedDecor ?? [],
+                "умные_вещи": state.purchasedSmart ?? []
+            },
+            "активные_предметы": {
+                "справа": state.activeRight ?? null,
+                "слева": state.activeLeft ?? null,
+                "сверху": state.activeTop ?? null,
+                "аксессуар": state.pet?.currentAccessory ?? null
+            },
+            "достижения": state.achievements ?? {},
+            "личность": state.personality ?? null,
+            "сундучок_получен": state.dailyChestCollected ?? false,
+            "последнее_сохранение": today,
+            "_version": "2.0.0",
+            "_timestamp": Date.now()
+        };
+        
+        try {
+            await db.ref(`users/${userId}/game`).set(cloudData);
+            this._lastCloudSaveTime = now;
+            console.log('☁️ Облачное сохранение выполнено');
+            eventBus.emit('cloud:saveSuccess');
+        } catch (e) {
+            const isNetworkError = this._isNetworkError(e);
+            
+            if (isNetworkError && retryCount < MAX_RETRIES) {
+                console.log(`☁️ Ошибка сети, повторная попытка ${retryCount + 1}/${MAX_RETRIES} через ${RETRY_DELAY}ms`);
+                eventBus.emit('notification:show', `⚠️ Повторная попытка сохранения (${retryCount + 1}/${MAX_RETRIES})...`);
+                
+                setTimeout(() => {
+                    this._saveToCloud(retryCount + 1);
+                }, RETRY_DELAY);
+            } else {
+                console.error('Cloud save error:', e);
+                this._queueCloudSave(cloudData);
+                
+                let errorMsg = '⚠️ Не удалось сохранить в облако. Данные сохранены локально.';
+                if (e.message && e.message.includes('permission')) {
+                    errorMsg = '⚠️ Нет прав доступа к облаку. Проверьте авторизацию.';
+                } else if (e.message && e.message.includes('timeout')) {
+                    errorMsg = '⚠️ Таймаут облачного сохранения. Повторите позже.';
+                }
+                
+                eventBus.emit('notification:show', errorMsg);
+            }
+        }
+    }
+
+    _isNetworkError(e) {
+        return e.message?.includes('network') || 
+               e.message?.includes('offline') ||
+               e.code === 'network-request-failed' ||
+               e.message?.includes('timeout') ||
+               e.message?.includes('fetch');
+    }
+
+    _preparePetData(state) {
+        const pet = state.pet || {};
+        return {
+            "сытость": pet.hunger ?? 20,
+            "счастье": pet.happiness ?? 50,
+            "энергия": pet.energy ?? 70,
+            "чистота": pet.clean ?? 80,
+            "спит_до": pet.sleepUntil ?? null,
+            "болен_до": pet.sickUntil ?? null,
+            "счётчики": {
+                "кормление": pet.feedCount ?? 0,
+                "молоко": pet.milkCount ?? 0,
+                "сон": pet.sleepCount ?? 0,
+                "гладить": pet.petCount ?? 0,
+                "игры": {
+                    "клубок": pet.playCount ?? 0,
+                    "мячик": pet.playBallCount ?? 0,
+                    "лазер": pet.playLaserCount ?? 0,
+                    "фантик": pet.playCandyCount ?? 0
+                },
+                "расчёсывание": pet.brushCount ?? 0,
+                "купание": pet.batheCount ?? 0,
+                "подарок": pet.giftCount ?? 0,
+                "лоток": pet.litterCount ?? 0
+            }
+        };
+    }
+
+    _getTasksByType(taskStatuses, type) {
+        if (!taskStatuses) return {};
+        
+        const prefix = type === 'daily' ? 'daily_' : 
+                      type === 'weekly' ? 'weekly_' : 'monthly_';
+        const result = {};
+        
+        for (const [key, status] of Object.entries(taskStatuses)) {
+            if (key.startsWith(prefix)) {
+                const taskId = key.substring(prefix.length);
+                result[taskId] = typeof status === 'string' ? status : status?.status;
+            }
+        }
+        return result;
+    }
+
+    // ========== OFFLINE QUEUE ==========
+    
+    _loadCloudQueue() {
+        try {
+            const saved = localStorage.getItem('murka_cloud_queue');
+            if (saved) {
+                this._cloudQueue = JSON.parse(saved);
+                console.log(`☁️ Загружено ${this._cloudQueue.length} отложенных сохранений`);
+            }
+        } catch (e) {
+            console.error('Failed to load cloud queue:', e);
+            this._cloudQueue = [];
+        }
+    }
+
+    _saveCloudQueue() {
+        try {
+            localStorage.setItem('murka_cloud_queue', JSON.stringify(this._cloudQueue));
+        } catch (e) {
+            console.error('Failed to save cloud queue:', e);
+        }
+    }
+
+    _queueCloudSave(data) {
+        const userId = this._getUserId();
+        if (!userId) return;
+        
+        this._cloudQueue.push({
+            data: data,
+            userId: userId,
+            timestamp: Date.now()
+        });
+        
+        // Ограничиваем очередь 10 элементами
+        if (this._cloudQueue.length > 10) {
+            this._cloudQueue = this._cloudQueue.slice(-10);
+        }
+        
+        this._saveCloudQueue();
+        console.log(`☁️ Сохранение добавлено в очередь (${this._cloudQueue.length} ожидают)`);
+        
+        // Показываем уведомление только раз в 30 секунд
+        const lastNotif = localStorage.getItem('murka_cloud_queue_notif');
+        const now = Date.now();
+        if (!lastNotif || now - parseInt(lastNotif) > 30000) {
+            localStorage.setItem('murka_cloud_queue_notif', now.toString());
+            eventBus.emit('notification:show', `📦 Данные сохранены локально. Будет синхронизировано позже.`);
+        }
+    }
+
+    async _flushCloudQueue() {
+        if (this._cloudQueue.length === 0) return;
+        
+        // Проверка сети
+        if (this._networkService && !this._networkService.isConnected()) {
+            console.log('☁️ Нет интернета, очередь остаётся');
+            return;
+        }
+        
+        // Проверка Firebase
+        const db = window.firebase?.database?.();
+        if (!db) {
+            console.log('☁️ Firebase не доступен, очередь остаётся');
+            return;
+        }
+        
+        console.log(`☁️ Попытка отправить ${this._cloudQueue.length} отложенных сохранений...`);
+        eventBus.emit('notification:show', `☁️ Синхронизация с облаком (${this._cloudQueue.length})...`);
+        
+        const successful = [];
+        
+        for (let i = 0; i < this._cloudQueue.length; i++) {
+            const item = this._cloudQueue[i];
+            try {
+                await db.ref(`users/${item.userId}/game`).set(item.data);
+                successful.push(i);
+                console.log(`☁️ Отложенное сохранение ${i + 1}/${this._cloudQueue.length} отправлено`);
+            } catch (e) {
+                console.warn(`Не удалось отправить отложенное сохранение ${i + 1}:`, e.message);
+                
+                if (!this._isNetworkError(e)) {
+                    console.warn('Ошибка не связана с сетью, оставляем в очереди');
+                }
+            }
+        }
+        
+        // Удаляем успешные (с конца, чтобы не нарушать индексы)
+        for (let i = successful.length - 1; i >= 0; i--) {
+            this._cloudQueue.splice(successful[i], 1);
+        }
+        
+        this._saveCloudQueue();
+        
+        if (this._cloudQueue.length === 0) {
+            eventBus.emit('notification:show', '☁️ Все данные синхронизированы!');
+        } else {
+            eventBus.emit('notification:show', `☁️ Синхронизировано ${successful.length}. Осталось: ${this._cloudQueue.length}`);
+        }
+    }
+
+    // ========== ЗАГРУЗКА ИЗ ОБЛАКА ==========
+    
+    async loadFromCloud(userId) {
+        if (!userId || this._isCloudLoading) return;
+        
+        this._isCloudLoading = true;
+        
+        try {
+            const db = window.firebase?.database?.();
+            if (!db) {
+                console.log('☁️ Firebase не доступен');
+                this._isCloudLoaded = true;
+                return;
+            }
+            
+            const snapshot = await db.ref(`users/${userId}/game`).once('value');
+            
+            if (snapshot.exists()) {
+                const cloudData = snapshot.val();
+                this._mergeCloudData(cloudData);
+                console.log('☁️ Облачные данные загружены');
+                eventBus.emit('notification:show', '☁️ Прогресс синхронизирован с облаком');
+            } else {
+                console.log('☁️ В облаке нет данных, сохраняем локальные');
+                await this._saveToCloud();
+            }
+            
+            this._isCloudLoaded = true;
+            
+            if (this._pendingCloudSave) {
+                this._pendingCloudSave = false;
+                this._saveToCloud();
+            }
+            
+            // Пытаемся отправить очередь после загрузки
+            setTimeout(() => this._flushCloudQueue(), 1000);
+            
+        } catch (e) {
+            console.error('Cloud load error:', e);
+            
+            let errorMsg = '⚠️ Не удалось загрузить данные из облака. ';
+            if (e.message && e.message.includes('permission')) {
+                errorMsg += 'Нет прав доступа. Проверьте авторизацию.';
+            } else if (e.message && e.message.includes('network')) {
+                errorMsg += 'Проверьте подключение к интернету.';
+            } else {
+                errorMsg += 'Попробуйте позже.';
+            }
+            
+            eventBus.emit('notification:show', errorMsg);
+            this._isCloudLoaded = true;
+        } finally {
+            this._isCloudLoading = false;
+        }
+    }
+
+    _mergeCloudData(cloudData) {
+        const localState = this.store.getState();
+        const updates = {};
+        
+        if (cloudData.игра) {
+            updates.gems = cloudData.игра.алмазы ?? 100;
+            updates.streak = cloudData.игра.серия_дней ?? 0;
+            updates.currentLevel = cloudData.игра.текущий_уровень ?? 0;
+            updates.petName = cloudData.игра.имя_питомца ?? "Мурка";
+            updates.consecutiveMissedDays = cloudData.игра.пропущено_дней ?? 0;
+            updates.catIsDead = cloudData.игра.мертва ?? false;
+        }
+        
+        if (cloudData.статы) {
+            updates.style = cloudData.статы.стиль ?? 0;
+            updates.smart = cloudData.статы.ум ?? 0;
+            updates.cozy = cloudData.статы.уют ?? 0;
+            updates.beauty = cloudData.статы.красота ?? 0;
+        }
+        
+        if (cloudData.питомец) {
+            const pet = cloudData.питомец;
+            const currentPet = localState.pet || {};
+            
+            updates.pet = {
+                ...currentPet,
+                hunger: pet.сытость ?? currentPet.hunger ?? 20,
+                happiness: pet.счастье ?? currentPet.happiness ?? 50,
+                energy: pet.энергия ?? currentPet.energy ?? 70,
+                clean: pet.чистота ?? currentPet.clean ?? 80,
+                sleepUntil: pet.спит_до ?? currentPet.sleepUntil ?? null,
+                sickUntil: pet.болен_до ?? currentPet.sickUntil ?? null,
+            };
+            
+            if (pet.счётчики) {
+                const c = pet.счётчики;
+                updates.pet.feedCount = c.кормление ?? currentPet.feedCount ?? 0;
+                updates.pet.milkCount = c.молоко ?? currentPet.milkCount ?? 0;
+                updates.pet.sleepCount = c.сон ?? currentPet.sleepCount ?? 0;
+                updates.pet.petCount = c.гладить ?? currentPet.petCount ?? 0;
+                
+                if (c.игры) {
+                    updates.pet.playCount = c.игры.клубок ?? currentPet.playCount ?? 0;
+                    updates.pet.playBallCount = c.игры.мячик ?? currentPet.playBallCount ?? 0;
+                    updates.pet.playLaserCount = c.игры.лазер ?? currentPet.playLaserCount ?? 0;
+                    updates.pet.playCandyCount = c.игры.фантик ?? currentPet.playCandyCount ?? 0;
+                }
+                
+                updates.pet.brushCount = c.расчёсывание ?? currentPet.brushCount ?? 0;
+                updates.pet.batheCount = c.купание ?? currentPet.batheCount ?? 0;
+                updates.pet.giftCount = c.подарок ?? currentPet.giftCount ?? 0;
+                updates.pet.litterCount = c.лоток ?? currentPet.litterCount ?? 0;
+            }
+        }
+        
+        const taskStatuses = { ...localState.taskStatuses };
+        
+        if (cloudData.задания) {
+            for (const [id, status] of Object.entries(cloudData.задания)) {
+                taskStatuses[`daily_${id}`] = status;
+            }
+        }
+        if (cloudData.еженедельные_задания) {
+            for (const [id, status] of Object.entries(cloudData.еженедельные_задания)) {
+                taskStatuses[`weekly_${id}`] = status;
+            }
+        }
+        if (cloudData.ежемесячные_задания) {
+            for (const [id, status] of Object.entries(cloudData.ежемесячные_задания)) {
+                taskStatuses[`monthly_${id}`] = status;
+            }
+        }
+        updates.taskStatuses = taskStatuses;
+        
+        if (cloudData.настройки) {
+            updates.notificationsEnabled = cloudData.настройки.уведомления ?? false;
+            updates.parentCode = cloudData.настройки.код_родителя ?? "1234";
+            updates.parentModeActive = cloudData.настройки.режим_родителя ?? false;
+        }
+        
+        if (cloudData.покупки) {
+            updates.purchasedAccessories = cloudData.покупки.аксессуары ?? [];
+            updates.purchasedFurniture = cloudData.покупки.мебель ?? [];
+            updates.purchasedDecor = cloudData.покупки.декор ?? [];
+            updates.purchasedSmart = cloudData.покупки.умные_вещи ?? [];
+        }
+        
+        if (cloudData.активные_предметы) {
+            updates.activeRight = cloudData.активные_предметы.справа ?? null;
+            updates.activeLeft = cloudData.активные_предметы.слева ?? null;
+            updates.activeTop = cloudData.активные_предметы.сверху ?? null;
+            if (!updates.pet) updates.pet = { ...localState.pet };
+            updates.pet.currentAccessory = cloudData.активные_предметы.аксессуар ?? null;
+        }
+        
+        if (cloudData.достижения) updates.achievements = cloudData.достижения;
+        if (cloudData.личность) updates.personality = cloudData.личность;
+        if (cloudData.сундучок_получен !== undefined) updates.dailyChestCollected = cloudData.сундучок_получен;
+        
+        this.store.batch(updates);
+        this._saveLocal();
+    }
+
+    _getUserId() {
+        const auth = window.firebase?.auth?.();
+        return auth?.currentUser?.uid || null;
+    }
+
+    _saveBackup() {
+        const lastBackup = localStorage.getItem('murka_last_backup');
+        const now = Date.now();
+        
+        if (!lastBackup || now - parseInt(lastBackup) > 24 * 60 * 60 * 1000) {
+            const state = this.store.getState();
+            localStorage.setItem('murka_backup', JSON.stringify(state));
+            localStorage.setItem('murka_last_backup', now.toString());
+            console.log('💾 Автобэкап создан');
+        }
+    }
+
+    // ========== ОЧИСТКА СТАРЫХ ДАННЫХ ==========
+    
+    _cleanupOldData() {
+        console.log('🧹 Запуск очистки старых данных...');
+        
+        try {
+            // 1. Очищаем историю действий (оставляем только 30 последних)
+            const history = this.store.get('history') || [];
+            if (history.length > 30) {
+                const trimmedHistory = history.slice(0, 30);
+                this.store.set('history', trimmedHistory);
+                console.log(`🧹 История действий сокращена: ${history.length} → 30`);
+            }
+            
+            // 2. Очищаем очередь облачных сохранений (максимум 10)
+            if (this._cloudQueue && this._cloudQueue.length > 10) {
+                const oldCount = this._cloudQueue.length;
+                this._cloudQueue = this._cloudQueue.slice(-10);
+                this._saveCloudQueue();
+                console.log(`🧹 Очередь облачных сохранений сокращена: ${oldCount} → 10`);
+            }
+            
+            // 3. Очищаем очередь облачных сохранений от записей старше 7 дней
+            if (this._cloudQueue && this._cloudQueue.length > 0) {
+                const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+                const beforeCount = this._cloudQueue.length;
+                this._cloudQueue = this._cloudQueue.filter(item => item.timestamp > weekAgo);
+                if (beforeCount !== this._cloudQueue.length) {
+                    this._saveCloudQueue();
+                    console.log(`🧹 Удалены устаревшие записи из очереди: ${beforeCount - this._cloudQueue.length} шт.`);
+                }
+            }
+            
+            // 4. Очищаем старые бэкапы (оставляем только 3)
+            const backupsKey = 'murka_backups';
+            const backups = JSON.parse(localStorage.getItem(backupsKey) || '[]');
+            if (backups.length > 3) {
+                const trimmedBackups = backups.slice(0, 3);
+                localStorage.setItem(backupsKey, JSON.stringify(trimmedBackups));
+                console.log(`🧹 Старые бэкапы удалены: ${backups.length} → 3`);
+            }
+            
+            // 5. Очищаем старые ключи из localStorage (если есть мусор)
+            const keysToKeep = [
+                'murka_game',
+                'murka_backup',
+                'murka_backups',
+                'murka_last_backup',
+                'murka_cloud_queue',
+                'murka_cloud_queue_notif',
+                'murka_last_cleanup',
+                'murka_theme',
+                'murka_locale',
+                'murka_kiosk_mode',
+                'murka_kiosk_exit_code',
+                'murka_telemetry_consent',
+                'murka_tutorial_shown',
+                'murka_dev_mode'
+            ];
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && !keysToKeep.includes(key) && key.startsWith('murka_')) {
+                    console.log(`🧹 Удалён мусорный ключ: ${key}`);
+                    localStorage.removeItem(key);
+                }
+            }
+            
+            // 6. Проверяем общий размер localStorage
+            let totalSize = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                totalSize += (key?.length || 0) + (value?.length || 0);
+            }
+            
+            const sizeKB = Math.round(totalSize / 1024);
+            console.log(`💾 Общий размер localStorage: ~${sizeKB} KB`);
+            
+            if (sizeKB > 4000) {
+                console.warn(`⚠️ localStorage превышает 4 MB (${sizeKB} KB). Рекомендуется очистить старые бэкапы в настройках.`);
+                eventBus.emit('notification:show', '⚠️ Хранилище игры переполнено. Создайте экспорт и очистите старые бэкапы.');
+            }
+            
+        } catch (e) {
+            console.warn('Ошибка при очистке старых данных:', e);
+        }
+    }
+
+    // ========== ЭКСПОРТ/ИМПОРТ ==========
+    
+    exportGame() {
+        const state = this.store.getState();
+        const exportData = {
+            version: '2.0.0',
+            exportDate: new Date().toISOString(),
+            data: state
+        };
+        
+        const json = JSON.stringify(exportData, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `murka_backup_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        
+        eventBus.emit('notification:show', '📁 Игра экспортирована!');
+        eventBus.emit('sound:play', 'click');
+    }
+
+    async importGame(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'notification notification-info';
+            loadingMsg.innerHTML = '📁 Импорт игры...';
+            loadingMsg.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.8);
+                color: white;
+                padding: 10px 20px;
+                border-radius: 40px;
+                z-index: 10000;
+            `;
+            document.body.appendChild(loadingMsg);
+            
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (!data.data || typeof data.data !== 'object') {
+                        loadingMsg.remove();
+                        reject(new Error('Неверный формат файла'));
+                        eventBus.emit('notification:show', '❌ Неверный формат файла импорта');
+                        return;
+                    }
+                    
+                    if (data.data.gems === undefined || !data.data.pet) {
+                        loadingMsg.remove();
+                        reject(new Error('Файл не содержит данных игры'));
+                        eventBus.emit('notification:show', '❌ Файл не содержит данных игры');
+                        return;
+                    }
+                    
+                    this.store.setState(data.data);
+                    this._saveLocal();
+                    
+                    loadingMsg.remove();
+                    eventBus.emit('notification:show', '📁 Игра импортирована! Страница обновится...');
+                    eventBus.emit('sound:play', 'reward');
+                    
+                    setTimeout(() => {
+                        eventBus.emit('game:reload');
+                        location.reload();
+                    }, 1500);
+                    
+                    resolve();
+                } catch (err) {
+                    loadingMsg.remove();
+                    reject(new Error('Ошибка парсинга файла'));
+                    eventBus.emit('notification:show', '❌ Ошибка чтения файла импорта');
+                }
+            };
+            
+            reader.onerror = () => {
+                loadingMsg.remove();
+                reject(new Error('Ошибка чтения файла'));
+                eventBus.emit('notification:show', '❌ Ошибка чтения файла');
+            };
+            
+            reader.readAsText(file);
+        });
+    }
+
+    resetGame() {
+        if (confirm('💀 ВНИМАНИЕ! Весь прогресс будет удалён! Вы уверены?')) {
+            const initialState = createInitialState();
+            const oldName = this.store.get('petName');
+            initialState.petName = oldName;
+            
+            this.store.setState(initialState);
+            this._saveLocal();
+            
+            // Очищаем очереди
+            this._cloudQueue = [];
+            this._saveCloudQueue();
+            
+            eventBus.emit('notification:show', '🔄 Игра сброшена');
+            eventBus.emit('sound:play', 'error');
+            
+            setTimeout(() => {
+                eventBus.emit('game:reload');
+                location.reload();
+            }, 1000);
+        }
+    }
+}
+
+export default Storage;

@@ -1,0 +1,362 @@
+/* ============================================
+   css/components/tasks.css
+   СТИЛИ ЗАДАНИЙ (ПОЛНАЯ ВЕРСИЯ С ЦВЕТОВОЙ СХЕМОЙ)
+   ============================================ */
+
+.task-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+    padding: 0 var(--spacing-sm);
+}
+
+.section-icon {
+    font-size: var(--font-size-xl);
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: var(--font-size-base);
+    color: var(--color-primary-dark);
+}
+
+.section-badge {
+    background: #f0e4e8;
+    border-radius: var(--radius-full);
+    padding: 2px 8px;
+    font-size: var(--font-size-xs);
+}
+
+/* ============================================
+   КАРТОЧКИ ЗАДАНИЙ
+   ============================================ */
+
+.task-card {
+    background: white;
+    border-radius: 28px !important;
+    margin-bottom: var(--spacing-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.task-card:active {
+    transform: scale(0.98);
+}
+
+.task-card.completed {
+    background: linear-gradient(135deg, #d4f0c0, #c0e8a8);
+    opacity: 0.7;
+}
+
+.task-card.pending-review {
+    background: linear-gradient(135deg, rgba(255,215,0,0.25), rgba(255,215,0,0.1)) !important;
+    border-left: 6px solid #ffd700 !important;
+}
+
+.task-card.required {
+    background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,215,0,0.08)) !important;
+    border-left: 6px solid #ffd700 !important;
+}
+
+/* Цветные левые полоски для разных типов */
+.task-card[data-task-type="daily"] {
+    border-left: 6px solid #e890b0 !important;
+}
+
+.task-card[data-task-type="weekly"] {
+    border-left: 6px solid #8bc34a !important;
+}
+
+.task-card[data-task-type="monthly"] {
+    border-left: 6px solid #ffb347 !important;
+}
+
+/* Левая полоска с скруглением */
+.task-card {
+    border-top-left-radius: 28px !important;
+    border-bottom-left-radius: 28px !important;
+}
+
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.task-icon {
+    font-size: 28px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.5);
+    border-radius: 28px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease;
+}
+
+.task-icon:active {
+    transform: scale(0.95);
+}
+
+.task-name {
+    font-weight: 600;
+    font-size: var(--font-size-md);
+    flex: 1;
+}
+
+.task-reward {
+    font-size: var(--font-size-xs);
+    background: #ffe0b5;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+
+.required-badge {
+    background: #ffd700;
+    color: #8b5a2e;
+    border-radius: var(--radius-full);
+    padding: 2px 8px;
+    font-size: var(--font-size-xs);
+    margin-left: var(--spacing-sm);
+}
+
+.task-card.required .task-name {
+    color: #8b5a2e;
+    font-weight: 700;
+}
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* ============================================
+   СТАТУСЫ ЗАДАНИЙ (КНОПКИ)
+   ============================================ */
+
+/* ✅ Убираем все псевдоэлементы у кнопок, чтобы не дублировать иконки */
+.task-status::before,
+.task-status::after {
+    display: none !important;
+    content: none !important;
+}
+
+.task-status {
+    width: 28px;
+    height: 28px;
+    border-radius: 28px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+	cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.task-status:active {
+    transform: scale(0.95);
+}
+
+.task-status.circle-pending {
+    background: #f0e4e8;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+    font-size: 32px;
+    font-weight: 300;
+}
+
+/* Вместо псевдоэлемента —直接用 текст ○ */
+.task-status.circle-pending {
+    font-size: 32px;
+    font-weight: 300;
+}
+
+.task-status.circle-done {
+    background: var(--color-success);
+    color: white;
+    font-size: 28px;
+}
+
+.task-status.hourglass {
+    background: var(--color-accent);
+    color: #8b5a2e;
+    cursor: pointer;
+    font-size: 24px;
+}
+
+/* Кнопка "подтвердить" (галочка для родителя) */
+.task-status.approve-btn {
+    background: #58cc71;
+    color: white;
+    font-size: 24px;
+}
+	
+/* Кнопка "забрать награду" (алмаз) */
+.task-status.diamond-ready {
+    background: #c0e0ff;
+    color: #2c7da0;
+    font-size: 28px;
+}
+
+.undo-btn, .undo-task-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 28px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-base);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.undo-btn:active, .undo-task-btn:active {
+    transform: scale(0.95);
+}
+
+.undo-btn {
+    background: var(--color-danger);
+    color: white;
+}
+
+.undo-task-btn {
+    background: #ffaa44;
+    color: white;
+}
+
+/* ============================================
+   ФИЛЬТРЫ ЗАДАНИЙ
+   ============================================ */
+
+.task-filters {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    background: rgba(255,255,255,0.7);
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-btn:active {
+    transform: scale(0.96);
+}
+
+.filter-btn.active {
+    background: var(--color-primary);
+    color: white;
+}
+
+/* ============================================
+   РОДИТЕЛЬСКАЯ ПЛАНКА
+   ============================================ */
+
+.parent-mode-bar {
+    background: #ffd700;
+    color: #8b5a2e;
+    padding: 8px 16px;
+    border-radius: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.exit-parent-btn {
+    background: #8b5a2e;
+    color: white;
+    border: none;
+    border-radius: 40px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+/* ============================================
+   ПУСТОЕ СОСТОЯНИЕ
+   ============================================ */
+
+.empty-tasks {
+    text-align: center;
+    padding: 40px;
+    color: #b87492;
+    font-size: 14px;
+}
+
+/* ============================================
+   АДАПТАЦИЯ
+   ============================================ */
+
+@media (max-width: 280px) {
+    .task-card {
+        padding: 10px 12px;
+        border-radius: 32px !important;
+    }
+    
+    .task-left {
+        gap: 8px;
+    }
+    
+    .task-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+        border-radius: 40px;
+    }
+    
+    .task-status, .undo-btn, .undo-task-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 40px !important;
+    }
+    
+    .task-name {
+        font-size: 12px;
+    }
+    
+    .task-reward {
+        font-size: 10px;
+    }
+    
+    .filter-btn {
+        padding: 6px 12px;
+        font-size: 10px;
+    }
+}
+
+/* ============================================
+   АНИМАЦИЯ ПРИ ПЕРЕКЛЮЧЕНИИ ФИЛЬТРОВ
+   ============================================ */
+
+#tasksContainer {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}

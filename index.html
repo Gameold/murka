@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="version" content="2.0.0">
+    <title>🐱 Мурка | Тамагочи + планер</title>
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e890b0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- ========== ПРЕДЗАГРУЗКА КРИТИЧЕСКИХ РЕСУРСОВ ========== -->
+    <link rel="preload" href="css/core/variables.css" as="style">
+    <link rel="preload" href="css/core/reset.css" as="style">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://murpaner-default-rtdb.europe-west1.firebasedatabase.app">
+    
+    <!-- ========== НЕКРИТИЧЕСКИЙ CSS (асинхронно) ========== -->
+    <link rel="preload" href="css/core/variables.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/core/reset.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/core/typography.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/core/animations.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/core/layout.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/header.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/pet.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/tasks.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/shop.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/room.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/modals.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/tabs.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/buttons.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="css/components/progress.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    
+    <!-- Фолбэк для браузеров без onload -->
+    <noscript>
+        <link rel="stylesheet" href="css/core/variables.css">
+        <link rel="stylesheet" href="css/core/reset.css">
+        <link rel="stylesheet" href="css/core/typography.css">
+        <link rel="stylesheet" href="css/core/animations.css">
+        <link rel="stylesheet" href="css/core/layout.css">
+        <link rel="stylesheet" href="css/components/header.css">
+        <link rel="stylesheet" href="css/components/pet.css">
+        <link rel="stylesheet" href="css/components/tasks.css">
+        <link rel="stylesheet" href="css/components/shop.css">
+        <link rel="stylesheet" href="css/components/room.css">
+        <link rel="stylesheet" href="css/components/modals.css">
+        <link rel="stylesheet" href="css/components/tabs.css">
+        <link rel="stylesheet" href="css/components/buttons.css">
+        <link rel="stylesheet" href="css/components/progress.css">
+    </noscript>
+    
+    <style>
+        /* Критические стили для первого экрана */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: linear-gradient(145deg, #fff5e8, #fce8f0);
+            min-height: 100vh;
+            transition: background var(--transition-slow);
+        }
+        
+        .app {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px 16px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+        
+        .app.ready {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Стиль для иконки информации */
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: rgba(184,116,146,0.2);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            color: #b87492;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .info-icon:hover {
+            background: rgba(232,144,176,0.3);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== ОСНОВНОЙ КОНТЕЙНЕР ПРИЛОЖЕНИЯ ========== -->
+<div class="app">
+    <!-- ДАТА И ПРОФИЛЬ -->
+    <div class="date-progress-bar">
+        <div class="date-info">
+            <span class="date-weekday" id="weekdayLabel"></span>
+            <span class="date-day" id="dateLabel"></span>
+        </div>
+        <div class="profile-block" id="profileBlock">
+            <div class="profile-avatar" id="profileAvatar">👤</div>
+            <div class="profile-info">
+                <div class="profile-name" id="profileName">Гость</div>
+                <div class="profile-status" id="profileStatus">🔓 Не авторизован</div>
+            </div>
+            <button class="profile-logout" id="profileLogoutBtn" style="display: none;">🚪</button>
+        </div>
+    </div>
+
+    <!-- ШАПКА СО СТАТАМИ -->
+    <div class="header-stats">
+        <div class="stats-item">
+            <div class="stats-value" id="gemCount">0</div>
+            <div class="stats-label">💎 Алмазы</div>
+        </div>
+        <div class="progress-info" id="chestHeaderBtn">
+            <span class="progress-emoji">⭐</span>
+            <span class="progress-text" id="dayProgress">0/21</span>
+            <div class="daily-chest" id="dailyChest">
+                <div id="chestStatus">🔒</div>
+            </div>
+        </div>
+        <div class="stats-item">
+            <div class="stats-value" id="monthProgress">0%</div>
+            <div class="stats-label">За месяц</div>
+        </div>
+		        <div class="notification-btn" id="notificationBtn" style="
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            font-size: 20px;
+        ">
+            🔔
+            <span id="notificationBadge" style="
+                position: absolute;
+                top: 0;
+                right: 0;
+                background: #ff4444;
+                color: white;
+                border-radius: 50%;
+                width: 18px;
+                height: 18px;
+                font-size: 10px;
+                font-weight: 700;
+                display: none;
+                align-items: center;
+                justify-content: center;
+            "></span>
+        </div>
+        <div class="stats-item level-in-header" id="headerLevelBlock">
+            <div class="stats-value">
+                <span id="headerLevelIcon">⭐</span>
+                <span id="headerLevelName">🍼 Котёнок</span>
+            </div>
+            <div class="level-progress-header">
+                <div class="level-progress-header-fill" id="headerLevelProgressFill" style="width: 0%;"></div>
+            </div>
+            <div class="stats-label" id="headerLevelNext"></div>
+        </div>
+    </div>
+
+    <!-- ТАБЫ -->
+    <div class="tabs">
+        <div class="tab active" data-tab="tasks">✨ ЗАДАНИЯ</div>
+        <div class="tab" data-tab="pet">🐱 ПИТОМЕЦ</div>
+        <div class="tab" data-tab="shop">🛍️ МАГАЗИН</div>
+        <div class="tab" data-tab="settings">⚙️ НАСТРОЙКИ</div>
+        <div class="tab" data-tab="achievements">🏆 ДОСТИЖЕНИЯ</div>
+    </div>
+
+    <!-- ВКЛАДКА ЗАДАНИЙ -->
+    <div id="tasksTab" class="tab-content active-tab">
+        <div class="task-filters">
+            <button class="filter-btn active" data-filter="all">📋 Все</button>
+            <button class="filter-btn" data-filter="daily">⭐ Ежедневные</button>
+            <button class="filter-btn" data-filter="weekly">📅 Еженедельные</button>
+            <button class="filter-btn" data-filter="monthly">🌙 Ежемесячные</button>
+        </div>
+        <div id="parentModeBar" class="parent-mode-bar" style="display: none;">
+            <span>🔐 РЕЖИМ РОДИТЕЛЯ (активен)</span>
+            <button id="exitParentModeBtn" class="exit-parent-btn">✕ Выйти</button>
+        </div>
+        <div id="tasksContainer"></div>  
+    </div>
+
+    <!-- ВКЛАДКА ПИТОМЦА -->
+    <div id="petTab" class="tab-content">
+        <div class="pet-card">
+            <div class="pet-section" id="petSection"></div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА МАГАЗИНА -->
+    <div id="shopTab" class="tab-content">
+        <div class="shop-grid" id="shopContainer"></div>
+    </div>
+
+    <!-- ВКЛАДКА НАСТРОЕК -->
+    <div id="settingsTab" class="tab-content">
+        <div class="settings-card">
+            <div class="settings-title">🔐 Настройки родителя</div>
+            
+            <div class="toggle-switch">
+                <span class="toggle-label">🔔 Уведомления о голоде</span>
+                <input type="checkbox" id="notifToggle" class="toggle-checkbox">
+            </div>
+            
+            <input type="password" id="currentCodeInput" class="settings-input" placeholder="Текущий код" maxlength="6" inputmode="numeric">
+            <input type="password" id="newCodeInput" class="settings-input" placeholder="Новый код" maxlength="6" inputmode="numeric">
+            <input type="password" id="confirmCodeInput" class="settings-input" placeholder="Подтвердите" maxlength="6" inputmode="numeric">
+            <button id="changeCodeBtn" class="settings-btn">🔒 Сменить пароль</button>
+            
+            <div id="parentActionContainer"></div>
+            <div id="resetParentBtn" class="reset-btn" style="display: none;">🔄 Начать заново (родитель)</div>
+            
+            <div class="settings-divider"></div>
+            
+            <div class="settings-title">💾 Резервное копирование</div>
+            <button id="exportBackupBtn" class="settings-btn">📁 Экспорт игры</button>
+            <button id="importBackupBtn" class="settings-btn">📂 Импорт игры</button>
+            <input type="file" id="importBackupFile" style="display: none;" accept=".json">
+            
+            <div class="settings-divider"></div>
+            
+            <div class="settings-title">🔒 Киоск-режим</div>
+            <div class="toggle-switch">
+                <span class="toggle-label">📱 Режим киоска (для планшетов)</span>
+                <input type="checkbox" id="kioskToggle" class="toggle-checkbox">
+            </div>
+            
+            <div class="settings-divider"></div>
+            
+            <div class="settings-title">🎨 Оформление</div>
+            <div class="theme-buttons" style="display: flex; gap: 12px; justify-content: center; margin: 12px 0; flex-wrap: wrap;">
+                <button id="themeLightBtn" class="theme-btn" style="background: linear-gradient(135deg, #fff5e8, #ffffff); border: 2px solid #ffd700; border-radius: 60px; padding: 8px 20px; cursor: pointer; font-weight: 600;">☀️ Светлая</button>
+                <button id="themeDarkBtn" class="theme-btn" style="background: linear-gradient(135deg, #2a2a3a, #1a1a2a); color: white; border: 2px solid #444; border-radius: 60px; padding: 8px 20px; cursor: pointer; font-weight: 600;">🌙 Тёмная</button>
+                <button id="themeCozyBtn" class="theme-btn" style="background: linear-gradient(135deg, #fdf6e3, #fef0d8); border: 2px solid #d4a574; border-radius: 60px; padding: 8px 20px; cursor: pointer; font-weight: 600;">🕯️ Уютная</button>
+            </div>
+            
+            <div class="settings-divider"></div>
+            
+            <div class="settings-title">📊 Помогите нам стать лучше</div>
+            <div class="toggle-switch">
+                <span class="toggle-label">
+                    🔍 Анонимная статистика
+                    <span class="info-icon" id="telemetryInfoBtn" style="cursor: pointer; font-size: 14px; margin-left: 8px;">ⓘ</span>
+                </span>
+                <input type="checkbox" id="telemetryToggle" class="toggle-checkbox">
+            </div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА ДОСТИЖЕНИЙ -->
+    <div id="achievementsTab" class="tab-content">
+        <div class="achievements-placeholder">
+            <button id="showAchievementsBtn" class="show-achievements-btn">🏆 ПОСМОТРЕТЬ ДОСТИЖЕНИЯ 🏆</button>
+        </div>
+    </div>
+
+    <footer>
+        🐾 Нажми на иконку → подсказка | 🔒 — обязательно для сундучка<br>
+        📱 Версия: <span id="footerVersion"></span>
+    </footer>
+</div>
+
+<!-- КОНТЕЙНЕРЫ ДЛЯ МОДАЛЬНЫХ ОКОН -->
+<div id="modalContainer"></div>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<!-- ========== FIREBASE SDK (асинхронно) ========== -->
+<script>
+    // Функция для загрузки скриптов асинхронно
+    function loadScript(src, callback) {
+        var script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = callback;
+        document.head.appendChild(script);
+    }
+    
+    // Флаг, чтобы не инициализировать Firebase дважды
+    let firebaseInitialized = false;
+    
+    // Загружаем Firebase асинхронно
+    loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js', function() {
+        loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js', function() {
+            loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js', function() {
+                if (!firebaseInitialized && typeof firebase !== 'undefined' && !firebase.apps.length) {
+                    const firebaseConfig = {
+                        apiKey: "AIzaSyDcglHN5Z4gAVLhw89QHzPg2tOowNrp8po",
+                        authDomain: "murpaner.firebaseapp.com",
+                        databaseURL: "https://murpaner-default-rtdb.europe-west1.firebasedatabase.app",
+                        projectId: "murpaner",
+                        storageBucket: "murpaner.firebasestorage.app",
+                        messagingSenderId: "1068464058937",
+                        appId: "1:1068464058937:web:1ee38e6074c95ab7be53e8"
+                    };
+                    firebase.initializeApp(firebaseConfig);
+                    window.firebase = firebase;
+                    firebaseInitialized = true;
+                    console.log('🔥 Firebase инициализирован');
+                }
+            });
+        });
+    });
+</script>
+
+<!-- ========== ОСНОВНОЙ СКРИПТ (module, async) ========== -->
+<script type="module" src="js/10-init/main.js" async></script>
+
+</body>
+</html>

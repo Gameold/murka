@@ -1,0 +1,18 @@
+/* ============================================
+   css/themes/cozy.css
+   УЮТНАЯ ТЕМА
+   ============================================ */
+
+.theme-cozy {
+    --bg-primary: #fdf6e3;
+    --bg-secondary: #fff8e8;
+    --bg-card: rgba(255, 248, 225, 0.95);
+    --text-primary: #5c4a3a;
+    --text-secondary: #b8956e;
+    --border-color: #f0e0c8;
+}
+
+.theme-cozy body {
+    background: linear-gradient(145deg, #fdf6e3, #fef0d8);
+    color: #5c4a3a;
+}

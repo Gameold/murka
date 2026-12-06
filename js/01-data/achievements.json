@@ -1,0 +1,9 @@
+{
+    "achievements": [
+        { "id": "first_meal", "name": "Первая кормёжка", "icon": "🍗", "condition": "feedCount >= 1", "reward": { "gems": 5, "happiness": 5 } },
+        { "id": "care_master", "name": "Заботливая хозяйка", "icon": "👩‍🍼", "condition": "feedCount >= 100", "reward": { "gems": 100, "title": "Мастер заботы" } },
+        { "id": "week_streak", "name": "Неделя заботы", "icon": "📅", "condition": "streak >= 7", "reward": { "gems": 50, "happiness": 20 } },
+        { "id": "month_streak", "name": "Месяц с Муркой", "icon": "🌟", "condition": "streak >= 30", "reward": { "gems": 200, "title": "Верный друг" } },
+        { "id": "collector", "name": "Коллекционер", "icon": "🛍️", "condition": "purchasedCount >= 10", "reward": { "gems": 75 } }
+    ]
+}

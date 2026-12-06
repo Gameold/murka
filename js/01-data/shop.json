@@ -1,0 +1,22 @@
+{
+    "accessories": [
+        { "id": "hat", "name": "Розовый бант", "icon": "🎀", "price": 500, "category": "accessory", "statType": "style", "statValue": 5 },
+        { "id": "glasses", "name": "Модные очки", "icon": "👓", "price": 800, "category": "accessory", "statType": "style", "statValue": 7 },
+        { "id": "scarf", "name": "Шарфик", "icon": "🧣", "price": 450, "category": "accessory", "statType": "style", "statValue": 4 },
+        { "id": "crown", "name": "Корона", "icon": "👑", "price": 1500, "category": "accessory", "statType": "style", "statValue": 15 }
+    ],
+    "furniture": [
+        { "id": "bed", "name": "Лежанка", "icon": "🛏️", "price": 700, "category": "furniture", "statType": "cozy", "statValue": 12, "slot": "right" },
+        { "id": "pillow", "name": "Подушка", "icon": "☁️", "price": 520, "category": "furniture", "statType": "cozy", "statValue": 7, "slot": "right" },
+        { "id": "house", "name": "Домик", "icon": "🏠", "price": 1800, "category": "furniture", "statType": "cozy", "statValue": 20, "slot": "right" }
+    ],
+    "decor": [
+        { "id": "cactus", "name": "Кактус", "icon": "🌵", "price": 450, "category": "decor", "statType": "beauty", "statValue": 5, "slot": "left" },
+        { "id": "plant", "name": "Цветок", "icon": "🌻", "price": 400, "category": "decor", "statType": "beauty", "statValue": 5, "slot": "left" },
+        { "id": "toy", "name": "Игрушка", "icon": "🧸", "price": 600, "category": "decor", "statType": "beauty", "statValue": 6, "slot": "left" }
+    ],
+    "smart": [
+        { "id": "shelf", "name": "Книжная полка", "icon": "📚", "price": 750, "category": "smart", "statType": "smart", "statValue": 10, "slot": "top" },
+        { "id": "picture", "name": "Картина", "icon": "🖼️", "price": 800, "category": "smart", "statType": "smart", "statValue": 8, "slot": "top" }
+    ]
+}

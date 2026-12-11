@@ -1,0 +1,139 @@
+/* ============================================
+   css/themes/emerald.css
+   ИЗУМРУДНАЯ ТЕМА (вау)
+   ============================================ */
+
+body.theme-emerald {
+    --bg-gradient: linear-gradient(160deg, #0b2b26 0%, #10403a 45%, #1a5a50 100%);
+    --bg-card: rgba(16, 64, 58, 0.85);
+    --bg-modal: linear-gradient(145deg, #10403a, #1a5a50);
+    --text-primary: #e8fff6;
+    --text-secondary: #8fd4bd;
+    --border-color: rgba(64, 224, 176, 0.25);
+
+    --color-primary: #22c08a;
+    --color-primary-dark: #3ee0a8;
+    --color-primary-light: #7fffd4;
+    --color-secondary: #ffd166;
+    --color-accent: #ffb703;
+    --color-danger: #ff6b6b;
+    --color-success: #3ee0a8;
+    --color-warning: #ffb347;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Карточки — «изумрудное стекло» */
+body.theme-emerald .task-card,
+body.theme-emerald .pet-card,
+body.theme-emerald .shop-item,
+body.theme-emerald .level-card,
+body.theme-emerald .settings-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(64, 224, 176, 0.15);
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.4),
+        0 0 1px rgba(64, 224, 176, 0.4),
+        inset 0 1px 0 rgba(64, 224, 176, 0.1);
+    backdrop-filter: blur(8px);
+}
+
+body.theme-emerald .task-card:hover,
+body.theme-emerald .shop-item:hover {
+    box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.5),
+        0 0 12px rgba(64, 224, 176, 0.3);
+}
+
+/* Выполненные задания — мятная обводка */
+body.theme-emerald .task-card.completed {
+    background: rgba(62, 224, 168, 0.12);
+    border-left: 6px solid var(--color-success);
+    opacity: 1;
+}
+
+body.theme-emerald .task-card.completed .task-name {
+    color: var(--color-primary-light);
+    text-decoration: line-through;
+    opacity: 0.85;
+}
+
+/* На проверке — золото */
+body.theme-emerald .task-card.pending-review {
+    background: rgba(255, 183, 3, 0.15) !important;
+    border-left: 6px solid var(--color-accent) !important;
+}
+
+/* Обязательные — золото */
+body.theme-emerald .task-card.required {
+    background: rgba(255, 183, 3, 0.1) !important;
+    border-left: 6px solid var(--color-accent) !important;
+}
+
+body.theme-emerald .task-name,
+body.theme-emerald .shop-name,
+body.theme-emerald .ach-name,
+body.theme-emerald .modal-title {
+    color: var(--text-primary);
+}
+
+/* Модалки */
+body.theme-emerald .modal-content,
+body.theme-emerald .name-content,
+body.theme-emerald .hint-content,
+body.theme-emerald .reward-content,
+body.theme-emerald .gift-content,
+body.theme-emerald .login-content,
+body.theme-emerald .levels-content,
+body.theme-emerald .level-detail-content {
+    background: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* Поля ввода */
+body.theme-emerald .settings-input,
+body.theme-emerald .name-input,
+body.theme-emerald .login-input,
+body.theme-emerald .code-input {
+    background: rgba(11, 43, 38, 0.7);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+/* Шапка */
+body.theme-emerald .header-stats,
+body.theme-emerald .date-progress-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Активная вкладка */
+body.theme-emerald .tab.active {
+    background: var(--color-primary);
+    color: #0b2b26;
+    box-shadow: 0 4px 12px rgba(34, 192, 138, 0.4);
+}
+
+/* Статусы */
+body.theme-emerald .task-status.circle-pending {
+    background: rgba(34, 192, 138, 0.2);
+    color: var(--color-primary-dark);
+}
+
+body.theme-emerald .task-status.diamond-ready {
+    background: rgba(255, 209, 102, 0.25);
+    color: var(--color-secondary);
+}
+
+/* Прогресс */
+body.theme-emerald .level-progress-header {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+body.theme-emerald .level-progress-header-fill {
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+}

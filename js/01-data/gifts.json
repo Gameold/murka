@@ -1,0 +1,7 @@
+{
+    "gifts": [
+        { "id": "fish", "name": "Рыбка", "icon": "🐟", "happiness": 40, "price": 12 },
+        { "id": "mouse", "name": "Мышка", "icon": "🐭", "happiness": 35, "price": 10 },
+        { "id": "ball", "name": "Мячик", "icon": "⚽", "happiness": 30, "price": 8 }
+    ]
+}

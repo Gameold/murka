@@ -1,0 +1,32 @@
+/* ============================================
+   css/themes/light.css
+   СВЕТЛАЯ ТЕМА (по умолчанию)
+   ============================================ */
+
+:root,
+body.theme-light {
+    --bg-gradient: linear-gradient(145deg, #fff5e8 0%, #fce8f0 100%);
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --bg-modal: linear-gradient(145deg, #fff5f0, #ffe8f0);
+    --text-primary: #4a2a3b;
+    --text-secondary: #b87492;
+    --border-color: #f0d8e4;
+    --color-primary: #e890b0;
+    --color-primary-dark: #d47a9e;
+    --color-primary-light: #f5c0d4;
+    --color-secondary: #8bc34a;
+    --color-accent: #ffd700;
+    --color-danger: #ff6b6b;
+    --color-success: #58cc71;
+    --color-warning: #ffb347;
+    --shadow-sm: 0 2px 6px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+body.theme-light .task-card,
+body.theme-light .pet-card,
+body.theme-light .shop-item,
+body.theme-light .level-card {
+    box-shadow: var(--shadow-md);
+}

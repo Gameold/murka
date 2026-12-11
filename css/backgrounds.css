@@ -1,0 +1,69 @@
+/* ============================================
+   css/backgrounds.css
+   7 SVG-паттернов для фона + цвет через --bg-color
+   ============================================ */
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-repeat: repeat;
+    opacity: var(--bg-opacity, 0.15);
+    transition: opacity 0.3s ease;
+}
+
+/* ===== 🐱 КОТИКИ ===== */
+body.bg-cats::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23COLOR%' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 50 L20 30 L32 38 L42 30 L42 50 Q42 60 31 60 Q20 60 20 50 Z'/%3E%3Ccircle cx='27' cy='46' r='1.5' fill='%23COLOR%'/%3E%3Ccircle cx='35' cy='46' r='1.5' fill='%23COLOR%'/%3E%3Cg transform='translate(90 100)'%3E%3Cellipse cx='0' cy='8' rx='6' ry='5'/%3E%3Ccircle cx='-6' cy='0' r='2.5'/%3E%3Ccircle cx='0' cy='-2' r='2.5'/%3E%3Ccircle cx='6' cy='0' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(160 30)'%3E%3Cpath d='M0 20 L0 5 L9 11 L16 5 L16 20 Q16 28 8 28 Q0 28 0 20 Z'/%3E%3Ccircle cx='5' cy='18' r='1.2' fill='%23COLOR%'/%3E%3Ccircle cx='11' cy='18' r='1.2' fill='%23COLOR%'/%3E%3C/g%3E%3Cg transform='translate(50 180)'%3E%3Cellipse cx='0' cy='8' rx='6' ry='5'/%3E%3Ccircle cx='-6' cy='0' r='2.5'/%3E%3Ccircle cx='0' cy='-2' r='2.5'/%3E%3Ccircle cx='6' cy='0' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(180 160)'%3E%3Cpath d='M0 18 L0 6 L7 10 L13 6 L13 18 Q13 24 6.5 24 Q0 24 0 18 Z'/%3E%3Ccircle cx='4' cy='16' r='1' fill='%23COLOR%'/%3E%3Ccircle cx='9' cy='16' r='1' fill='%23COLOR%'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-size: 240px 240px;
+}
+
+/* ===== 🐾 ЛАПКИ ===== */
+body.bg-paws::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23COLOR%' fill-opacity='1'%3E%3Cellipse cx='20' cy='35' rx='8' ry='6'/%3E%3Ccircle cx='14' cy='26' r='3'/%3E%3Ccircle cx='20' cy='24' r='3'/%3E%3Ccircle cx='26' cy='26' r='3'/%3E%3Cellipse cx='80' cy='90' rx='8' ry='6'/%3E%3Ccircle cx='74' cy='81' r='3'/%3E%3Ccircle cx='80' cy='79' r='3'/%3E%3Ccircle cx='86' cy='81' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px;
+}
+
+/* ===== ☁️ ОБЛАКА ===== */
+body.bg-clouds::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23COLOR%' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 50 Q20 40 30 40 Q35 32 45 35 Q52 30 60 38 Q70 38 70 50 Q70 58 60 58 L30 58 Q20 58 20 50 Z'/%3E%3Cpath d='M100 130 Q100 120 110 120 Q115 112 125 115 Q132 110 140 118 Q150 118 150 130 Q150 138 140 138 L110 138 Q100 138 100 130 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 180px;
+}
+
+/* ===== ⭐ ЗВЁЗДЫ ===== */
+body.bg-stars::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23COLOR%' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M20 10 L23 18 L32 18 L25 23 L27 32 L20 27 L13 32 L15 23 L8 18 L17 18 Z'/%3E%3Cpath d='M110 90 L112 96 L118 96 L113 100 L115 106 L110 102 L105 106 L107 100 L102 96 L108 96 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 140px 140px;
+}
+
+/* ===== ❤️ СЕРДЕЧКИ ===== */
+body.bg-hearts::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23COLOR%' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M30 30 Q30 22 38 22 Q46 22 46 30 Q46 22 54 22 Q62 22 62 30 Q62 42 46 52 Q30 42 30 30 Z'/%3E%3Cpath d='M100 90 Q100 82 108 82 Q116 82 116 90 Q116 82 124 82 Q132 82 132 90 Q132 102 116 112 Q100 102 100 90 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 140px 140px;
+}
+
+/* ===== 🚀 РАКЕТЫ ===== */
+body.bg-rockets::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23COLOR%' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 90 L40 40 Q45 30 50 40 L60 90 L55 100 L35 100 Z'/%3E%3Cpath d='M40 40 L45 55 L50 40'/%3E%3Cpath d='M35 100 L40 110 L45 100'/%3E%3Cpath d='M100 130 L110 80 Q115 70 120 80 L130 130 L125 140 L105 140 Z'/%3E%3Cpath d='M110 80 L115 95 L120 80'/%3E%3Cpath d='M105 140 L110 150 L115 140'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 160px 160px;
+}
+
+/* ===== ⚽ МЯЧИ ===== */
+body.bg-balls::after {
+    --bg-color: #1e8ad6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23COLOR%' stroke-width='1.5' stroke-linejoin='round'%3E%3Ccircle cx='30' cy='30' r='15'/%3E%3Cpath d='M30 15 L36 22 L33 30 L27 30 L24 22 Z'/%3E%3Cpath d='M30 30 L24 38 M30 30 L36 38 M30 30 L30 45'/%3E%3Ccircle cx='105' cy='105' r='15'/%3E%3Cpath d='M105 90 L111 97 L108 105 L102 105 L99 97 Z'/%3E%3Cpath d='M105 105 L99 113 M105 105 L111 113 M105 105 L105 120'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 140px 140px;
+}
+
+/* ===== ❌ БЕЗ ФОНА ===== */
+body.bg-none::after {
+    display: none;
+}

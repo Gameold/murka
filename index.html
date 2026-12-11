@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="version" content="2.0.0">
+    <title>🐱 Мурпланер</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e890b0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- ========== ПРЕДЗАГРУЗКА ========== -->
+    <link rel="preload" href="css/themes/sky.css" as="style">
+    <link rel="preload" href="css/core/variables.css" as="style">
+    <link rel="preload" href="css/core/reset.css" as="style">
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://mur-2-540d1-default-rtdb.firebaseio.com">
+
+    <!-- ========== CSS ========== -->
+    <link rel="stylesheet" href="css/core/variables.css">
+    <link rel="stylesheet" href="css/core/reset.css">
+    <link rel="stylesheet" href="css/core/typography.css">
+    <link rel="stylesheet" href="css/core/animations.css">
+    <link rel="stylesheet" href="css/core/layout.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="stylesheet" href="css/components/pet.css">
+    <link rel="stylesheet" href="css/components/tasks.css">
+    <link rel="stylesheet" href="css/components/shop.css">
+    <link rel="stylesheet" href="css/components/room.css">
+    <link rel="stylesheet" href="css/components/modals.css">
+    <link rel="stylesheet" href="css/components/tabs.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/progress.css">
+    <link rel="stylesheet" href="css/components/notifications.css">
+	<link rel="stylesheet" href="css/backgrounds.css">
+
+    <!-- Тема (подменяется через themeService.js) -->
+    <link rel="stylesheet" href="css/themes/light.css" id="theme-link">
+
+    <!-- ✅ Применяем тему ДО отрисовки (без мигания) -->
+    <script>
+        (function() {
+            try {
+                const saved = localStorage.getItem('murka_theme');
+                const valid = ['light', 'dark', 'sky', 'cozy', 'emerald'];
+                const theme = (saved && valid.includes(saved)) ? saved : 'light';
+
+                document.documentElement.className = 'theme-' + theme;
+                document.documentElement.setAttribute('data-theme', theme);
+
+                const themeFiles = {
+                    light: 'css/themes/light.css',
+                    dark: 'css/themes/dark.css',
+                    sky: 'css/themes/sky.css',
+                    cozy: 'css/themes/cozy.css',
+                    emerald: 'css/themes/emerald.css'
+                };
+
+                document.addEventListener('DOMContentLoaded', function() {
+                    const link = document.getElementById('theme-link');
+                    if (link) link.href = themeFiles[theme];
+                    document.body.classList.remove('theme-light', 'theme-dark', 'theme-sky', 'theme-cozy', 'theme-emerald');
+                    document.body.classList.add('theme-' + theme);
+                }, { once: true });
+            } catch (e) {
+                console.warn('Theme preload failed:', e);
+            }
+        })();
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            color: var(--text-primary, #4a2a3b);
+            transition: background 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app {
+            max-width: 500px;
+            margin: 0 auto;
+            padding:
+                max(16px, env(safe-area-inset-top))
+                max(16px, env(safe-area-inset-right))
+                max(80px, calc(env(safe-area-inset-bottom) + 80px))
+                max(16px, env(safe-area-inset-left));
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .app.ready {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: rgba(184, 116, 146, 0.2);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-primary, #b87492);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .info-icon:hover {
+            background: rgba(232, 144, 176, 0.3);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== ОСНОВНОЙ КОНТЕЙНЕР ========== -->
+<div class="app">
+    <!-- ДАТА И ПРОФИЛЬ -->
+    <div class="date-progress-bar" style="position: relative;">
+        <div class="date-info" id="dateInfoBtn">
+            <span class="date-weekday" id="weekdayLabel"></span>
+            <span class="date-day" id="dateLabel"></span>
+        </div>
+
+        <!-- ✅ Профиль с меню -->
+        <div class="profile-block" id="profileBlock">
+            <div class="profile-avatar" id="profileAvatar">👤</div>
+            <div class="profile-info">
+                <div class="profile-name" id="profileName">Гость</div>
+                <div class="profile-title" id="profileTitle" style="font-size: 10px; font-weight: 700; color: var(--color-accent, #ffd700); margin-top: 1px;"></div>
+            </div>
+            <button class="profile-menu-btn" id="profileMenuBtn" title="Меню">⚙️</button>
+        </div>
+
+        <!-- ✅ Выпадающее меню профиля -->
+        <div class="profile-menu" id="profileMenu" style="display: none;">
+            <div class="profile-menu-header">
+                <div class="profile-menu-avatar" id="profileMenuAvatar">👤</div>
+                <div>
+                    <div class="profile-menu-name" id="profileMenuName">Гость</div>
+                    <div class="profile-menu-email" id="profileMenuEmail">Не авторизован</div>
+                </div>
+            </div>
+
+            <div class="profile-menu-divider"></div>
+
+            <button class="profile-menu-item" id="pmTitlesBtn">🎖️ Мои титулы</button>
+            <button class="profile-menu-item" id="pmThemesBtn">🎨 Оформление</button>
+            <button class="profile-menu-item" id="pmSettingsBtn">⚙️ Настройки родителя</button>
+            <button class="profile-menu-item" id="pmBackupBtn">💾 Резервная копия</button>
+
+            <div class="profile-menu-divider"></div>
+
+            <button class="profile-menu-item danger" id="pmLogoutBtn" style="display: none;">🚪 Выйти</button>
+            <button class="profile-menu-item" id="pmLoginBtn">🔓 Войти</button>
+        </div>
+    </div>
+
+    <!-- ШАПКА СО СТАТАМИ -->
+    <div class="header-stats">
+        <div class="stats-item">
+            <div class="stats-value" id="gemCount">0</div>
+            <div class="stats-label">💎 Алмазы</div>
+        </div>
+        <div class="progress-info" id="chestHeaderBtn">
+            <span class="progress-emoji">⭐</span>
+            <span class="progress-text" id="dayProgress">0/21</span>
+            <div class="daily-chest" id="dailyChest">
+                <div id="chestStatus">🔒</div>
+            </div>
+        </div>
+        <div class="stats-item">
+            <div class="stats-value" id="monthProgress">0%</div>
+            <div class="stats-label">За месяц</div>
+        </div>
+        <div class="notification-btn" id="notificationBtn" style="
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            font-size: 20px;
+        ">
+            🔔
+            <span id="notificationBadge" style="
+                position: absolute;
+                top: 0;
+                right: 0;
+                background: #ff4444;
+                color: white;
+                border-radius: 50%;
+                width: 18px;
+                height: 18px;
+                font-size: 10px;
+                font-weight: 700;
+                display: none;
+                align-items: center;
+                justify-content: center;
+            "></span>
+        </div>
+        <div class="stats-item level-in-header" id="headerLevelBlock">
+            <div class="stats-value">
+                <span id="headerLevelIcon">⭐</span>
+                <span id="headerLevelName">🍼 Котёнок</span>
+            </div>
+            <div class="level-progress-header">
+                <div class="level-progress-header-fill" id="headerLevelProgressFill" style="width: 0%;"></div>
+            </div>
+            <div class="stats-label" id="headerLevelNext"></div>
+        </div>
+    </div>
+
+    <!-- ТАБЫ (БЕЗ настроек) -->
+    <div class="tabs">
+        <div class="tab active" data-tab="tasks">✨ ЗАДАНИЯ</div>
+        <div class="tab" data-tab="pet">🐱 ПИТОМЕЦ</div>
+        <div class="tab" data-tab="shop">🛍️ МАГАЗИН</div>
+        <div class="tab" data-tab="achievements">🏆 ДОСТИЖЕНИЯ</div>
+    </div>
+
+    <!-- ВКЛАДКА ЗАДАНИЙ -->
+    <div id="tasksTab" class="tab-content active-tab">
+        <div class="task-filters">
+            <button class="filter-btn active" data-filter="all">📋 Все</button>
+            <button class="filter-btn" data-filter="daily">⭐ Ежедневные</button>
+            <button class="filter-btn" data-filter="weekly">📅 Еженедельные</button>
+            <button class="filter-btn" data-filter="monthly">🌙 Ежемесячные</button>
+        </div>
+        <div id="parentModeBar" class="parent-mode-bar" style="display: none;">
+            <span>🔐 РЕЖИМ РОДИТЕЛЯ (активен)</span>
+            <button id="exitParentModeBtn" class="exit-parent-btn">✕ Выйти</button>
+        </div>
+        <div id="tasksContainer"></div>
+    </div>
+
+    <!-- ВКЛАДКА ПИТОМЦА -->
+    <div id="petTab" class="tab-content">
+        <div class="pet-card">
+            <div class="pet-section" id="petSection"></div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА МАГАЗИНА -->
+    <div id="shopTab" class="tab-content">
+        <div class="shop-grid" id="shopContainer"></div>
+    </div>
+
+    <!-- ВКЛАДКА ДОСТИЖЕНИЙ (inline) -->
+    <div id="achievementsTab" class="tab-content">
+        <div id="achievementsInline"></div>
+    </div>
+
+    <footer>
+        🐾 Нажми на иконку → подсказка | 🔒 — обязательно для сундучка<br>
+        📱 Версия: <span id="footerVersion"></span>
+    </footer>
+</div>
+
+<!-- КОНТЕЙНЕРЫ ДЛЯ МОДАЛЬНЫХ ОКОН -->
+<div id="modalContainer"></div>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<!-- ========== FIREBASE SDK ========== -->
+<script>
+    function loadScript(src, callback) {
+        var script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = callback;
+        document.head.appendChild(script);
+    }
+
+    let firebaseInitialized = false;
+
+    loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js', function() {
+        loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js', function() {
+            loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js', function() {
+                if (!firebaseInitialized && typeof firebase !== 'undefined' && !firebase.apps.length) {
+                    const firebaseConfig = {
+                        apiKey: "AIzaSyDgKe407cVzwCxDdzDENuNut2EUg7-aoho",
+                        authDomain: "mur-2-540d1.firebaseapp.com",
+                        databaseURL: "https://mur-2-540d1-default-rtdb.firebaseio.com",
+                        projectId: "mur-2-540d1",
+                        storageBucket: "mur-2-540d1.firebasestorage.app",
+                        messagingSenderId: "973723906171",
+                        appId: "1:973723906171:web:12d6556d905f6a4b9732de"
+                    };
+                    firebase.initializeApp(firebaseConfig);
+                    window.firebase = firebase;
+                    firebaseInitialized = true;
+                    console.log('🔥 Firebase инициализирован');
+                }
+            });
+        });
+    });
+</script>
+
+<!-- ========== ОСНОВНОЙ СКРИПТ ========== -->
+<script type="module" src="js/10-init/main.js" async></script>
+
+</body>
+</html>

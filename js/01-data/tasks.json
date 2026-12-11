@@ -1,0 +1,26 @@
+{
+    "daily": [
+        { "id": "make_bed", "name": "Заправить постель", "icon": "🛏️", "reward": 8, "required": true },
+        { "id": "tidy_clothes", "name": "Убрать одежду", "icon": "👗", "reward": 8, "required": true },
+        { "id": "pack_backpack", "name": "Собрать рюкзак", "icon": "🎒", "reward": 8, "required": true },
+        { "id": "feed_cat", "name": "Покормить Мурку", "icon": "🐾", "reward": 10, "required": true },
+        { "id": "brush_teeth_evening", "name": "Почистить зубы (вечер)", "icon": "🪥", "reward": 5, "required": true },
+        { "id": "do_homework", "name": "Сделать уроки", "icon": "✍️", "reward": 12, "required": true },
+        { "id": "make_breakfast", "name": "Приготовить себе завтрак", "icon": "🍳", "reward": 10, "required": false },
+        { "id": "clear_table", "name": "Убрать со стола после еды", "icon": "🍽️", "reward": 10, "required": false },
+        { "id": "wash_dishes", "name": "Помыть посуду", "icon": "🧼", "reward": 10, "required": false },
+        { "id": "clean_room", "name": "Убрать в комнате", "icon": "🧹", "reward": 10, "required": false }
+    ],
+    "weekly": [
+        { "id": "vacuum", "name": "Пропылесосить или подмести", "icon": "🧹", "reward": 20 },
+        { "id": "wash_windows", "name": "Помыть окна", "icon": "🪟", "reward": 0, "isWindowTask": true },
+        { "id": "help_dinner", "name": "Помочь с ужином", "icon": "🍕", "reward": 20 },
+        { "id": "go_shopping", "name": "Сходить в магазин с мамой", "icon": "🛒", "reward": 20 }
+    ],
+    "monthly": [
+        { "id": "organize_wardrobe", "name": "Разобрать шкаф с одеждой", "icon": "🗄️", "reward": 50 },
+        { "id": "deep_clean", "name": "Генеральная уборка", "icon": "🧹✨", "reward": 50 },
+        { "id": "clean_fridge", "name": "Помыть холодильник", "icon": "🧊", "reward": 45 },
+        { "id": "family_dinner", "name": "Приготовить семейный ужин", "icon": "🍕", "reward": 50 }
+    ]
+}

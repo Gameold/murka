@@ -1,0 +1,367 @@
+/* ============================================
+   css/themes/sky.css
+   НЕБЕСНАЯ ТЕМА (вау-версия)
+   ============================================ */
+
+body.theme-sky {
+    /* Фон — многослойный, с облаками */
+    --bg-gradient:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,0.9) 0%, transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(255,255,255,0.8) 0%, transparent 35%),
+        radial-gradient(circle at 50% 80%, rgba(180,225,255,0.6) 0%, transparent 50%),
+        linear-gradient(160deg, #b8e4ff 0%, #d6f0ff 35%, #eaf8ff 65%, #ffffff 100%);
+
+    /* Карточки — «стекло» с мягким свечением */
+    --bg-card: rgba(255, 255, 255, 0.78);
+    --bg-modal: linear-gradient(145deg, #ffffff, #eaf8ff);
+
+    /* Текст — глубже, чтобы читалось на светлом */
+    --text-primary: #0e3a5c;
+    --text-secondary: #4a7ca8;
+    --border-color: rgba(94, 178, 235, 0.35);
+
+    /* Цвета */
+    --color-primary: #1e8ad6;
+    --color-primary-dark: #0f6fb0;
+    --color-primary-light: #8fd4ff;
+    --color-secondary: #46b8a5;
+    --color-accent: #ffb703;
+    --color-danger: #ff5c7c;
+    --color-success: #3fbf7f;
+    --color-warning: #ff9f43;
+
+    /* Тени — мягкие голубые */
+    --shadow-sm: 0 2px 10px rgba(30, 138, 214, 0.12);
+    --shadow-md: 0 8px 22px rgba(30, 138, 214, 0.18);
+    --shadow-lg: 0 14px 38px rgba(30, 138, 214, 0.25);
+}
+
+/* ===== ОБЩИЙ ФОН С АНИМАЦИЕЙ ОБЛАКОВ ===== */
+body.theme-sky {
+    background-attachment: fixed;
+    background-size: cover;
+    position: relative;
+}
+
+body.theme-sky::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-size: 220px 120px, 160px 90px, 280px 140px;
+    background-repeat: no-repeat;
+    background-position: 10% 30%, 70% 20%, 40% 70%;
+    opacity: 0.55;
+    animation: skyClouds 60s linear infinite;
+    z-index: 0;
+}
+
+@keyframes skyClouds {
+    0%   { background-position: 10% 30%, 70% 20%, 40% 70%; }
+    50%  { background-position: 20% 32%, 60% 22%, 50% 72%; }
+    100% { background-position: 10% 30%, 70% 20%, 40% 70%; }
+}
+
+/* ===== ШАПКА ===== */
+body.theme-sky .header-stats,
+body.theme-sky .date-progress-bar {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    /* ✅ убран backdrop-filter — он ломает position:absolute меню */
+    box-shadow:
+        0 6px 20px rgba(30, 138, 214, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    border-radius: 24px;
+    position: relative;
+
+}
+
+body.theme-sky .stats-value {
+    color: var(--color-primary);
+    text-shadow: 0 0 8px rgba(30, 138, 214, 0.25);
+}
+
+body.theme-sky .level-in-header {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(214, 240, 255, 0.8));
+    border: 1px solid rgba(255, 255, 255, 1);
+    box-shadow: 0 4px 14px rgba(30, 138, 214, 0.15);
+}
+
+body.theme-sky .level-progress-header-fill {
+    background: linear-gradient(90deg, #4fc3f7, #1e8ad6, #46b8a5);
+    background-size: 200% 100%;
+    animation: skyShine 3s linear infinite;
+}
+
+@keyframes skyShine {
+    0% { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* ===== ВКЛАДКИ ===== */
+body.theme-sky .tabs {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 14px rgba(30, 138, 214, 0.12);
+}
+
+body.theme-sky .tab {
+    color: var(--text-secondary);
+}
+
+body.theme-sky .tab.active {
+    background: linear-gradient(135deg, #4fc3f7, #1e8ad6);
+    color: white;
+    box-shadow:
+        0 4px 14px rgba(30, 138, 214, 0.4),
+        0 0 20px rgba(79, 195, 247, 0.5);
+    animation: skyPulse 2.5s ease infinite;
+}
+
+@keyframes skyPulse {
+    0%, 100% { box-shadow: 0 4px 14px rgba(30, 138, 214, 0.4), 0 0 20px rgba(79,195,247,0.5); }
+    50%      { box-shadow: 0 4px 18px rgba(30, 138, 214, 0.5), 0 0 32px rgba(79,195,247,0.8); }
+}
+
+/* ===== КАРТОЧКИ ЗАДАНИЙ ===== */
+body.theme-sky .task-card {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow:
+        0 6px 18px rgba(30, 138, 214, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    border-radius: 28px !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.theme-sky .task-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 10px 26px rgba(30, 138, 214, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+body.theme-sky .task-name {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+body.theme-sky .task-icon {
+    background: linear-gradient(135deg, #d6f0ff, #ffffff);
+    box-shadow: 0 2px 8px rgba(30, 138, 214, 0.15);
+}
+
+body.theme-sky .task-status.circle-pending {
+    background: linear-gradient(135deg, #b8e4ff, #ffffff);
+    color: var(--color-primary);
+    box-shadow: 0 2px 8px rgba(30, 138, 214, 0.2);
+}
+
+/* Выполненные задания — мятная подсветка */
+body.theme-sky .task-card.completed {
+    background: rgba(63, 191, 127, 0.15);
+    border-left: 6px solid var(--color-success);
+    opacity: 1;
+}
+
+body.theme-sky .task-card.completed .task-name {
+    color: var(--color-primary-dark);
+    text-decoration: line-through;
+    opacity: 0.85;
+}
+
+/* На проверке — янтарь */
+body.theme-sky .task-card.pending-review {
+    background: rgba(255, 183, 3, 0.15) !important;
+    border-left: 6px solid var(--color-accent) !important;
+}
+
+/* Обязательные — золото */
+body.theme-sky .task-card.required {
+    background: rgba(255, 183, 3, 0.1) !important;
+    border-left: 6px solid var(--color-accent) !important;
+    box-shadow:
+        0 6px 18px rgba(255, 183, 3, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* ===== ФИЛЬТРЫ ===== */
+body.theme-sky .filter-btn {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(30, 138, 214, 0.2);
+    color: var(--text-primary);
+}
+
+body.theme-sky .filter-btn.active {
+    background: linear-gradient(135deg, #4fc3f7, #1e8ad6);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(30, 138, 214, 0.35);
+}
+
+/* ===== ПИТОМЕЦ ===== */
+body.theme-sky .pet-card {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow:
+        0 8px 24px rgba(30, 138, 214, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+body.theme-sky .pet-section {
+    background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.9), rgba(214,240,255,0.5));
+    border-radius: 32px;
+}
+
+body.theme-sky .bar-bg {
+    background: rgba(30, 138, 214, 0.15);
+}
+
+/* ===== МАГАЗИН ===== */
+body.theme-sky .shop-item {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow:
+        0 4px 14px rgba(30, 138, 214, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+body.theme-sky .shop-item:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 10px 24px rgba(30, 138, 214, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* ===== МОДАЛКИ ===== */
+body.theme-sky .modal-content,
+body.theme-sky .name-content,
+body.theme-sky .hint-content,
+body.theme-sky .reward-content,
+body.theme-sky .gift-content,
+body.theme-sky .login-content,
+body.theme-sky .levels-content,
+body.theme-sky .level-detail-content,
+body.theme-sky .achievements-content {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    border: 2px solid rgba(255, 255, 255, 1);
+    box-shadow:
+        0 20px 50px rgba(30, 138, 214, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    color: var(--text-primary);
+}
+
+body.theme-sky .modal-title {
+    color: var(--color-primary);
+    text-shadow: 0 0 12px rgba(30, 138, 214, 0.25);
+}
+
+body.theme-sky .settings-card {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow:
+        0 6px 20px rgba(30, 138, 214, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+body.theme-sky .settings-input,
+body.theme-sky .name-input,
+body.theme-sky .login-input,
+body.theme-sky .code-input {
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--text-primary);
+    border-color: rgba(30, 138, 214, 0.25);
+}
+
+body.theme-sky .settings-input:focus,
+body.theme-sky .name-input:focus,
+body.theme-sky .login-input:focus,
+body.theme-sky .code-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(30, 138, 214, 0.15);
+}
+
+/* ===== ДОСТИЖЕНИЯ ===== */
+body.theme-sky .ach-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid rgba(30, 138, 214, 0.2);
+    backdrop-filter: blur(8px);
+}
+
+body.theme-sky .ach-card.unlocked {
+    border-color: var(--color-accent);
+    background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,243,205,0.85));
+    box-shadow:
+        0 6px 20px rgba(255, 183, 3, 0.25),
+        0 0 1px rgba(255, 183, 3, 0.5);
+}
+
+body.theme-sky .ach-card.claimed {
+    border-color: var(--color-secondary);
+    background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(220, 245, 240, 0.85));
+}
+
+/* ===== КНОПКИ ===== */
+body.theme-sky .settings-btn,
+body.theme-sky .modal-btn,
+body.theme-sky .claim-all-btn {
+    background: linear-gradient(135deg, #4fc3f7, #1e8ad6);
+    box-shadow: 0 4px 14px rgba(30, 138, 214, 0.35);
+}
+
+body.theme-sky .settings-btn:hover,
+body.theme-sky .modal-btn:hover {
+    box-shadow: 0 6px 20px rgba(30, 138, 214, 0.45);
+}
+
+/* ===== ПРОГРЕСС-БАРЫ ===== */
+body.theme-sky .achievements-progress-fill,
+body.theme-sky .ach-progress-fill {
+    background: linear-gradient(90deg, #4fc3f7, #1e8ad6, #46b8a5);
+    background-size: 200% 100%;
+    animation: skyShine 3s linear infinite;
+}
+
+/* ===== ЛЁГКОЕ «ПАРЕНИЕ» КАРТОЧЕК ===== */
+body.theme-sky .task-card,
+body.theme-sky .shop-item,
+body.theme-sky .ach-card {
+    animation: skyFloat 6s ease-in-out infinite;
+}
+
+body.theme-sky .task-card:nth-child(2n),
+body.theme-sky .shop-item:nth-child(2n),
+body.theme-sky .ach-card:nth-child(2n) {
+    animation-delay: 1.5s;
+}
+
+body.theme-sky .task-card:nth-child(3n),
+body.theme-sky .shop-item:nth-child(3n),
+body.theme-sky .ach-card:nth-child(3n) {
+    animation-delay: 3s;
+}
+
+@keyframes skyFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-2px); }
+}
+
+/* Уважаем настройки пользователя — если анимации отключены */
+@media (prefers-reduced-motion: reduce) {
+    body.theme-sky::before,
+    body.theme-sky .task-card,
+    body.theme-sky .shop-item,
+    body.theme-sky .ach-card,
+    body.theme-sky .tab.active,
+    body.theme-sky .level-progress-header-fill,
+    body.theme-sky .achievements-progress-fill,
+    body.theme-sky .ach-progress-fill {
+        animation: none !important;
+    }
+}

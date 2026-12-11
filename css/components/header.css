@@ -1,0 +1,323 @@
+/* ============================================
+   css/components/header.css
+   ВЕРСИЯ 2.3
+   + date-progress-bar — одна строка, date-info переносится
+   + profile-block — растягивается
+   + профиль-меню с пунктами
+   ============================================ */
+
+.header-stats {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.stats-item {
+    text-align: center;
+    flex: 1;
+    min-width: 60px;
+}
+
+.stats-value {
+    font-size: var(--font-size-lg);
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.stats-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.level-in-header {
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+    flex: 1.5;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-xs) var(--spacing-md);
+    text-align: center;
+    min-width: 130px;
+    color: var(--text-primary);
+}
+
+.level-in-header:active {
+    transform: scale(0.98);
+}
+
+.level-progress-header {
+    width: 100%;
+    height: 4px;
+    background: rgba(0,0,0,0.15);
+    border-radius: var(--radius-full);
+    margin: var(--spacing-xs) 0;
+    overflow: hidden;
+}
+
+.level-progress-header-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
+    border-radius: var(--radius-full);
+    transition: width var(--transition-slow);
+}
+
+/* ========== ДАТА + ПРОФИЛЬ ========== */
+
+.date-progress-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-2xl);
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--spacing-sm);
+    color: var(--text-primary);
+    position: relative;
+    min-width: 0;
+}
+
+/* ========== ПРОФИЛЬ ========== */
+
+.profile-block {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(232,144,176,0.15);
+    border-radius: var(--radius-full);
+    padding: 4px 10px 4px 6px;   /* ✅ больше отступ слева/справа */
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.profile-block:active {
+    transform: scale(0.98);
+}
+
+.profile-avatar {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;      /* ✅ центрирует имя и титул */
+    text-align: center;       /* ✅ текст по центру */
+    min-width: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+    width: 100%;
+}
+
+.profile-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-primary);
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+
+.profile-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-accent, #ffd700);
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+
+.profile-status {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.profile-menu-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: var(--radius-full);
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-primary);
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+.profile-menu-btn:hover {
+    background: rgba(232,144,176,0.3);
+}
+
+.profile-menu-btn:active {
+    transform: scale(0.92);
+}
+
+/* ========== ВЫПАДАЮЩЕЕ МЕНЮ ПРОФИЛЯ ========== */
+
+.profile-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 8px;
+    min-width: 220px;
+    max-width: 280px;
+    box-shadow: var(--shadow-lg);
+    z-index: 10000;
+    animation: menuSlideDown 0.2s ease;
+}
+
+@keyframes menuSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+}
+
+.profile-menu-avatar {
+    font-size: 32px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(232,144,176,0.15);
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.profile-menu-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+}
+
+.profile-menu-email {
+    font-size: 10px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+}
+
+.profile-menu-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: 6px 4px;
+}
+
+.profile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+}
+
+.profile-menu-item:hover,
+.profile-menu-item:active {
+    background: rgba(232,144,176,0.12);
+}
+
+.profile-menu-item.danger {
+    color: var(--color-danger, #ff6b6b);
+}
+
+.profile-menu-item.danger:hover,
+.profile-menu-item.danger:active {
+    background: rgba(255,107,107,0.12);
+}
+
+/* ========== ДАТА ========== */
+
+.date-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px 6px;
+    background: rgba(232,144,176,0.15);
+    border-radius: 30px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 35%;
+}
+
+.date-info:active {
+    transform: scale(0.98);
+}
+
+.date-weekday {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: normal;
+    line-height: 1.2;
+}
+
+.date-day {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-primary);
+    white-space: normal;
+    line-height: 1.2;
+}

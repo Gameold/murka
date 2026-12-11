@@ -1,0 +1,31 @@
+/* ============================================
+   css/themes/cozy.css
+   УЮТНАЯ ТЕМА
+   ============================================ */
+
+body.theme-cozy {
+    --bg-gradient: linear-gradient(145deg, #fdf6e3 0%, #fef0d8 100%);
+    --bg-card: rgba(255, 248, 225, 0.95);
+    --bg-modal: linear-gradient(145deg, #fdf6e3, #fef0d8);
+    --text-primary: #5c4a3a;
+    --text-secondary: #8b6f4e;
+    --border-color: #e8d5b8;
+    --color-primary: #c9a37c;
+    --color-primary-dark: #a8815a;
+    --color-primary-light: #e0c4a0;
+    --color-secondary: #8bc34a;
+    --color-accent: #d4a574;
+    --color-danger: #ff6b6b;
+    --color-success: #58cc71;
+    --color-warning: #ffb347;
+    --shadow-sm: 0 2px 6px rgba(139, 111, 78, 0.08);
+    --shadow-md: 0 4px 12px rgba(139, 111, 78, 0.12);
+    --shadow-lg: 0 8px 20px rgba(139, 111, 78, 0.15);
+}
+
+body.theme-cozy .task-card,
+body.theme-cozy .pet-card,
+body.theme-cozy .shop-item,
+body.theme-cozy .level-card {
+    box-shadow: var(--shadow-md);
+}

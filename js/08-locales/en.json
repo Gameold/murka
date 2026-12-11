@@ -1,0 +1,23 @@
+{
+    "app_name": "Murka",
+    "gems": "Gems",
+    "streak": "Streak",
+    "feed": "Feed",
+    "pet": "Pet",
+    "play": "Play",
+    "sleep": "Sleep",
+    "medicine": "Medicine",
+    "brush": "Brush",
+    "bathe": "Bathe",
+    "gift": "Gift",
+    "litter": "Clean litter",
+    "hunger": "Hunger",
+    "happiness": "Happiness",
+    "energy": "Energy",
+    "clean": "Cleanliness",
+    "chest_ready": "Chest is ready!",
+    "chest_collected": "Already collected",
+    "chest_locked": "Complete tasks",
+    "death_warning": "WARNING! Murka is in danger!",
+    "resurrect": "Resurrect"
+}
